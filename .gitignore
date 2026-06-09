@@ -43,3 +43,11 @@ htmlcov/
 
 # Claude plans (local only)
 .claude/plans/
+
+# SaaS secrets
+saas/.env
+saas/**/.env
+
+# Node (Vite calendar bundle)
+saas/node_modules/
+saas/package-lock.json

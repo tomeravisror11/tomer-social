@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}חיוב — Social CRM{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+
+  <h1 class="text-2xl font-bold text-gray-900">💳 חיוב ותוכניות</h1>
+
+  {% if upgrade_reason %}
+  <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-5 py-4">
+    {% if upgrade_reason == 'trial_cc' %}
+      <strong>⏰ הגיע הזמן להוסיף כרטיס אשראי</strong> — הניסיון מסתיים בעוד 7 ימים.
+    {% elif upgrade_reason == 'trial_expired' %}
+      <strong>⛔ הניסיון הסתיים</strong> — שדרגו עכשיו לשחזר גישה מלאה.
+    {% else %}
+      שדרגו את התוכנית כדי להמשיך.
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Current plan -->
+  <div class="bg-white rounded-xl border border-gray-200 p-6" id="current-plan">
+    <div class="text-center py-4 text-gray-400">טוען פרטי תוכנית...</div>
+  </div>
+
+  <!-- Pricing cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+    <!-- Starter -->
+    <div class="bg-white rounded-xl border-2 border-gray-200 p-6 flex flex-col">
+      <h2 class="text-xl font-bold text-gray-900">Starter</h2>
+      <p class="text-3xl font-bold text-brand mt-2">$99 <span class="text-base font-normal text-gray-500">/חודש</span></p>
+      <ul class="mt-4 space-y-2 text-sm text-gray-600 flex-1">
+        <li>✅ עד 5 מותגים</li>
+        <li>✅ עד 3 חברי צוות</li>
+        <li>✅ 200 שאילתות AI ביום</li>
+        <li>✅ כל הסוכנים (תוכן, מחקר, SEO, אנליטיקס)</li>
+        <li>✅ לוח שנה + תזמון</li>
+      </ul>
+      <button
+        onclick="checkout('starter')"
+        class="mt-6 w-full bg-brand text-white font-semibold py-2.5 rounded-lg hover:bg-brand-dark transition">
+        בחרו Starter
+      </button>
+    </div>
+
+    <!-- Growth -->
+    <div class="bg-gradient-to-br from-brand to-indigo-700 rounded-xl p-6 flex flex-col text-white relative">
+      <span class="absolute top-3 left-3 bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-0.5 rounded-full">פופולרי</span>
+      <h2 class="text-xl font-bold">Growth</h2>
+      <p class="text-3xl font-bold mt-2">$199 <span class="text-base font-normal opacity-80">/חודש</span></p>
+      <ul class="mt-4 space-y-2 text-sm opacity-90 flex-1">
+        <li>✅ עד 25 מותגים</li>
+        <li>✅ חברי צוות ללא הגבלה</li>
+        <li>✅ 1,000 שאילתות AI ביום</li>
+        <li>✅ כל פיצ'רי Starter</li>
+        <li>✅ WebSocket real-time</li>
+        <li>✅ דוחות מתקדמים</li>
+      </ul>
+      <button
+        onclick="checkout('growth')"
+        class="mt-6 w-full bg-white text-brand font-semibold py-2.5 rounded-lg hover:bg-gray-50 transition">
+        בחרו Growth
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Manage subscription -->
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <h2 class="font-semibold text-gray-900 mb-3">ניהול מנוי</h2>
+    <button
+      onclick="openPortal()"
+      class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">
+      פתח פורטל ניהול →
+    </button>
+  </div>
+
+  <!-- Invoices -->
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <h2 class="font-semibold text-gray-900 mb-3">חשבוניות</h2>
+    <div id="invoices-list" class="text-sm text-gray-500">טוען...</div>
+  </div>
+
+</div>
+
+<script>
+  if (!localStorage.getItem('token')) window.location = '/auth/login';
+
+  const token = localStorage.getItem('token');
+
+  // Load current plan
+  (async () => {
+    const resp = await fetch('/api/v1/billing/subscription', {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const { data } = await resp.json();
+    if (!data) return;
+    document.getElementById('current-plan').innerHTML = `
+      <h2 class="font-semibold text-gray-900 mb-3">תוכנית נוכחית</h2>
+      <div class="flex items-center gap-4">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+          ${data.plan === 'growth' ? 'bg-brand/10 text-brand' : data.plan === 'trial' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-700'}">
+          ${data.plan}
+        </span>
+        ${data.trial_ends_at ? `<span class="text-sm text-gray-500">ניסיון עד: ${new Date(data.trial_ends_at).toLocaleDateString('he-IL')}</span>` : ''}
+        <span class="text-sm text-gray-500">מותגים: ${data.max_brands} | חברים: ${data.max_members}</span>
+      </div>`;
+  })();
+
+  async function checkout(plan) {
+    const resp = await fetch(`/api/v1/billing/create-checkout?price_id=PRICE_${plan.toUpperCase()}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const { data } = await resp.json();
+    if (data?.checkout_url) window.location = data.checkout_url;
+  }
+
+  async function openPortal() {
+    const resp = await fetch('/api/v1/billing/create-portal', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const { data } = await resp.json();
+    if (data?.portal_url) window.location = data.portal_url;
+  }
+</script>
+{% endblock %}

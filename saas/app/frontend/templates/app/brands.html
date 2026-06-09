@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}מותגים — Social CRM{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-900">🏷️ מותגים</h1>
+    <button onclick="document.getElementById('new-brand-modal').classList.remove('hidden')"
+      class="bg-brand text-white px-4 py-2 rounded-lg text-sm font-medium">+ מותג חדש</button>
+  </div>
+
+  <div id="brands-list"
+    hx-get="/api/v1/brands"
+    hx-trigger="load"
+    hx-headers='js:{"Authorization":"Bearer "+localStorage.getItem("token")}'
+    hx-swap="innerHTML">
+    <div class="text-center py-8 text-gray-400">טוען מותגים...</div>
+  </div>
+
+  <!-- New brand modal -->
+  <div id="new-brand-modal" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md">
+      <h2 class="font-semibold text-lg mb-4">מותג חדש</h2>
+      <form id="brand-form"
+        hx-post="/api/v1/brands"
+        hx-headers='js:{"Authorization":"Bearer "+localStorage.getItem("token")}'
+        hx-target="#brands-list"
+        hx-on::after-request="document.getElementById('new-brand-modal').classList.add('hidden')"
+        class="space-y-3">
+        <input name="brand_name" required placeholder="שם המותג" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+        <input name="industry" placeholder="תעשייה" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+        <input name="tone" placeholder="טון (למשל: ידידותי, מקצועי)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+        <input name="target_audience" placeholder="קהל יעד" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+        <div class="flex gap-3 mt-4">
+          <button type="submit" class="flex-1 bg-brand text-white py-2 rounded-lg text-sm font-medium">שמור</button>
+          <button type="button" onclick="document.getElementById('new-brand-modal').classList.add('hidden')"
+            class="flex-1 border border-gray-300 text-gray-700 py-2 rounded-lg text-sm">ביטול</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>if (!localStorage.getItem('token')) window.location = '/auth/login';</script>
+{% endblock %}

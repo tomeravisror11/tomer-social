@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}פוסטים — Social CRM{% endblock %}
+{% block content %}
+<div class="space-y-5">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-900">📝 פוסטים</h1>
+    <a href="/app/content/new" class="bg-brand text-white px-4 py-2 rounded-lg text-sm font-medium">+ יצירת תוכן</a>
+  </div>
+
+  <!-- Filters -->
+  <div class="bg-white rounded-xl border border-gray-200 p-4 flex gap-3 flex-wrap">
+    <select id="filter-status" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
+      hx-get="/api/v1/posts" hx-trigger="change" hx-target="#posts-list"
+      hx-headers='js:{"Authorization":"Bearer "+localStorage.getItem("token")}'
+      hx-include="[name=platform]">
+      <option value="">כל הסטטוסים</option>
+      <option value="draft">טיוטות</option>
+      <option value="scheduled">מתוזמן</option>
+      <option value="published">פורסם</option>
+    </select>
+    <select name="platform" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm">
+      <option value="">כל הפלטפורמות</option>
+      <option>instagram</option><option>facebook</option><option>tiktok</option><option>linkedin</option>
+    </select>
+  </div>
+
+  <!-- Posts list -->
+  <div id="posts-list"
+    hx-get="/api/v1/posts?limit=20"
+    hx-trigger="load"
+    hx-headers='js:{"Authorization":"Bearer "+localStorage.getItem("token")}'
+    hx-swap="innerHTML">
+    <div class="text-center py-8 text-gray-400">טוען פוסטים...</div>
+  </div>
+</div>
+<script>if (!localStorage.getItem('token')) window.location = '/auth/login';</script>
+{% endblock %}

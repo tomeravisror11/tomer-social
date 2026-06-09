@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}לוח בקרה — Social CRM{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-900">לוח בקרה</h1>
+    <a href="/app/content/new"
+      class="bg-brand text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-dark transition">
+      + יצירת תוכן
+    </a>
+  </div>
+
+  <!-- Stats cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4"
+    hx-get="/api/v1/analytics/report"
+    hx-trigger="load"
+    hx-headers='js:{"Authorization":"Bearer "+localStorage.getItem("token")}'
+    hx-target="#stats-cards"
+    hx-swap="innerHTML">
+    <div id="stats-cards" class="contents">
+      <!-- Loaded via HTMX -->
+      <div class="col-span-4 flex justify-center py-8">
+        <div class="animate-spin text-brand text-2xl">⟳</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stat cards partial (rendered on HTMX response) -->
+  <template id="stats-template">
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <p class="text-sm text-gray-500">סה"כ פוסטים</p>
+      <p class="text-3xl font-bold text-gray-900 mt-1" id="stat-posts">--</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <p class="text-sm text-gray-500">פורסמו</p>
+      <p class="text-3xl font-bold text-green-600 mt-1" id="stat-published">--</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <p class="text-sm text-gray-500">דוחות מחקר</p>
+      <p class="text-3xl font-bold text-indigo-600 mt-1" id="stat-research">--</p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <p class="text-sm text-gray-500">דוחות SEO</p>
+      <p class="text-3xl font-bold text-purple-600 mt-1" id="stat-seo">--</p>
+    </div>
+  </template>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- Upcoming posts -->
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <h2 class="font-semibold text-gray-900 mb-4">📅 פוסטים מתוזמנים</h2>
+      <div
+        hx-get="/api/v1/posts?status=scheduled&limit=5"
+        hx-trigger="load"
+        hx-headers='js:{"Authorization":"Bearer "+localStorage.getItem("token")}'
+        hx-target="this"
+        hx-swap="innerHTML">
+        <div class="text-center py-4 text-gray-400 text-sm">טוען...</div>
+      </div>
+    </div>
+
+    <!-- Recent audit -->
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <h2 class="font-semibold text-gray-900 mb-4">📋 פעילות אחרונה</h2>
+      <div
+        hx-get="/api/v1/security/audit-log?limit=10"
+        hx-trigger="load"
+        hx-headers='js:{"Authorization":"Bearer "+localStorage.getItem("token")}'
+        hx-target="this"
+        hx-swap="innerHTML">
+        <div class="text-center py-4 text-gray-400 text-sm">טוען...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Quick actions -->
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <h2 class="font-semibold text-gray-900 mb-4">⚡ פעולות מהירות</h2>
+    <div class="flex flex-wrap gap-3">
+      <a href="/app/content/new" class="px-4 py-2 bg-brand/10 text-brand rounded-lg text-sm font-medium hover:bg-brand/20">✍️ יצור תוכן</a>
+      <a href="/app/research"    class="px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg text-sm font-medium hover:bg-indigo-100">🔬 מחקר שוק</a>
+      <a href="/app/seo"         class="px-4 py-2 bg-purple-50 text-purple-700 rounded-lg text-sm font-medium hover:bg-purple-100">🔍 ניתוח SEO</a>
+      <a href="/app/analytics"   class="px-4 py-2 bg-green-50 text-green-700 rounded-lg text-sm font-medium hover:bg-green-100">📊 אנליטיקס</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Auth guard
+  if (!localStorage.getItem('token')) window.location = '/auth/login';
+</script>
+{% endblock %}

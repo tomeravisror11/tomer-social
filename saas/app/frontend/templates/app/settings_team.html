@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}צוות — Social CRM{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+  <h1 class="text-2xl font-bold text-gray-900">👥 ניהול צוות</h1>
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-semibold">חברי צוות</h2>
+      <button onclick="document.getElementById('invite-form').classList.toggle('hidden')"
+        class="text-sm text-brand font-medium hover:underline">+ הזמן חבר</button>
+    </div>
+    <div id="invite-form" class="hidden mb-4 bg-gray-50 rounded-lg p-4">
+      <form hx-post="/api/v1/tenant/invites"
+        hx-headers='js:{"Authorization":"Bearer "+localStorage.getItem("token")}'
+        hx-target="#invite-result"
+        class="flex gap-3">
+        <input name="email" type="email" required placeholder="אימייל" dir="ltr"
+          class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+        <button class="bg-brand text-white px-4 py-2 rounded-lg text-sm font-medium">הזמן</button>
+      </form>
+      <div id="invite-result" class="mt-2 text-sm text-green-600"></div>
+    </div>
+    <div id="members-list"
+      hx-get="/api/v1/tenant/members"
+      hx-trigger="load"
+      hx-headers='js:{"Authorization":"Bearer "+localStorage.getItem("token")}'
+      hx-swap="innerHTML">
+      <div class="text-gray-400 text-sm">טוען...</div>
+    </div>
+  </div>
+</div>
+<script>if (!localStorage.getItem('token')) window.location = '/auth/login';</script>
+{% endblock %}
